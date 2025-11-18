@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diario de Equipo</title>
+    <!-- Carga de Google Font "Inter" -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilos personalizados v6 (Diseño SaaS Pro) */
+        body {
+            font-family: 'Inter', sans-serif;
+            /* El JS controlará el color de fondo y el layout */
+        }
+        
+        /* NUEVO: Patrón de puntos para el fondo de Auth */
+        .dot-pattern {
+            background-image: radial-gradient(circle at 1px 1px, #cbd5e1 1px, transparent 0); /* slate-300 */
+            background-size: 1.25rem 1.25rem; /* 20px */
+        }
+
+        /* Tarjeta flotante (para la app interna) */
+        .floating-card {
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 0.75rem; /* 12px */
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Campos de formulario (se mantiene) */
+        .form-input-container {
+            position: relative;
+        }
+        .form-input-icon {
+            position: absolute;
+            left: 0.75rem; /* 12px */
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6b7280; /* gray-500 */
+        }
+        .form-input {
+            @apply w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition duration-200;
+        }
+        
+        /* Botones con gradiente (se mantiene) */
+        .btn {
+            @apply w-full py-3 px-4 rounded-lg shadow-lg text-white font-semibold focus:outline-none focus:ring-2 focus:ring-offset-2 transition-all duration-300 ease-in-out;
+            transform-style: preserve-3d;
+        }
+        .btn-primary {
+            @apply bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 focus:ring-blue-700;
+            box-shadow: 0 4px 15px 0 rgba(59, 130, 246, 0.4);
+        }
+        .btn:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 10px 20px -5px rgba(59, 130, 246, 0.3);
+        }
+        .btn:active {
+            transform: translateY(0px) scale(1);
+        }
+        .btn-secondary {
+             @apply bg-gray-600 hover:bg-gray-700 focus:ring-gray-500;
+             box-shadow: 0 4px 15px 0 rgba(107, 114, 128, 0.3);
+        }
+        .btn-secondary:hover {
+             transform: translateY(-4px) scale(1.02);
+             box-shadow: 0 10px 20px -5px rgba(107, 114, 128, 0.2);
+        }
+        
+        /* Botón de Logout (Sidebar) */
+        .btn-sidebar-ghost {
+            @apply w-full text-left py-3 px-4 rounded-lg text-slate-300 font-medium hover:text-white hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-500 transition duration-200 flex items-center space-x-3;
+        }
+
+        .link {
+            @apply font-medium text-blue-600 hover:text-blue-800 cursor-pointer transition duration-150;
+        }
+
+        /* Spinner de carga (se mantiene) */
+        .loader {
+            border: 4px solid #e2e8f0; /* slate-200 */
+            border-top: 4px solid #2563eb; /* blue-600 */
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Ocultar scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class=""> <!-- El JS controlará las clases del body -->
+
+    <!-- ========== Sidebar de Navegación (Layout App) ========== -->
+    <aside id="app-sidebar" class="w-64 bg-slate-900 text-slate-300 flex-shrink-0 flex flex-col h-full shadow-lg hidden">
+        <!-- Logo -->
+        <div class="p-6 border-b border-slate-700">
+            <div class="flex items-center space-x-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+                <div class="text-2xl font-bold text-white tracking-tight">Diario de Equipo</div>
+            </div>
+        </div>
+        
+        <!-- Info del Usuario -->
+        <div class="p-6 border-b border-slate-700 border-opacity-50">
+            <p class="text-xs text-slate-400 uppercase tracking-wider">Usuario</p>
+            <p id="sidebar-user-name" class="text-lg font-semibold text-white truncate"></p>
+            <p id="sidebar-user-email" class="text-sm text-slate-400 truncate"></p>
+        </div>
+        
+        <!-- Relleno (empuja el logout hacia abajo) -->
+        <div class="flex-1"></div>
+        
+        <!-- Botón de Salir -->
+        <div class="p-6">
+            <button id="logout-button" class="btn-sidebar-ghost">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H3" />
+                </svg>
+                <span>Cerrar Sesión</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ========== Área de Contenido Principal ========== -->
+    <main id="main-content" class=""> <!-- El JS controlará las clases del main -->
+        
+        <!-- 1. Vista de Carga (Inicial) -->
+        <div id="loading-container" class="flex flex-col items-center justify-center h-full">
+            <div class="loader"></div>
+            <p class="text-gray-600 mt-4">Cargando aplicación...</p>
+        </div>
+
+        <!-- 2. Vista de Autenticación (Login / Registro) -->
+        <!-- ARREGLADO (v6): Se elimina 'floating-card' y se usa 'bg-white shadow-2xl' -->
+        <div id="auth-container" class="hidden w-full max-w-md p-6">
+            
+            <!-- Formulario de Login -->
+            <div id="login-view" class="bg-white p-10 rounded-2xl shadow-2xl">
+                <div class="flex flex-col items-center mb-6">
+                    <div class="p-3 bg-blue-100 rounded-full">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-blue-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                        </svg>
+                    </div>
+                    <h2 class="text-3xl font-bold text-center text-gray-900 mt-4">Bienvenido</h2>
+                    <p class="text-sm text-gray-500">Ingresa tus credenciales para continuar</p>
+                </div>
+                
+                <form id="login-form" class="space-y-5">
+                    <div class="form-input-container">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="form-input-icon h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.206" /></svg>
+                        <input type="email" id="login-email" placeholder="Correo de trabajo" required class="form-input">
+                    </div>
+                    <div class="form-input-container">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="form-input-icon h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+                        <input type="password" id="login-password" placeholder="Contraseña" required class="form-input">
+                    </div>
+                    <div id="login-error-container" class="hidden">
+                        <p id="login-error" class="text-sm p-3 rounded-lg"></p>
+                    </div>
+                    <button type="submit" class="btn btn-primary flex items-center justify-center space-x-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+                        </svg>
+                        <span>Iniciar Sesión</span>
+                    </button>
+                </form>
+                <p class="text-center text-sm text-gray-600 mt-6">
+                    ¿No tienes cuenta? 
+                    <span id="show-register-link" class="link">Regístrate aquí</span>
+                </p>
+            </div>
+
+            <!-- Formulario de Registro -->
+            <div id="register-view" class="bg-white p-10 rounded-2xl shadow-2xl hidden">
+                <div class="flex flex-col items-center mb-6">
+                     <div class="p-3 bg-blue-100 rounded-full">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-blue-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+                        </svg>
+                    </div>
+                    <h2 class="text-3xl font-bold text-center text-gray-900 mt-4">Crear Cuenta de Equipo</h2>
+                    <p class="text-sm text-gray-500">Completa tus datos para unirte</p>
+                </div>
+                
+                <form id="register-form" class="space-y-5">
+                    <div class="form-input-container">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="form-input-icon h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+                        <input type="text" id="register-name" placeholder="Nombre Completo" required class="form-input">
+                    </div>
+                    <div class="form-input-container">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="form-input-icon h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.206" /></svg>
+                        <input type="email" id="register-email" placeholder="Correo de trabajo" required class="form-input">
+                    </div>
+                    <div class="form-input-container">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="form-input-icon h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+                        <input type="password" id="register-password" placeholder="Contraseña (mín. 6 caracteres)" required class="form-input" minlength="6">
+                    </div>
+                    <div id="register-error-container" class="hidden">
+                        <p id="register-error" class="text-sm p-3 rounded-lg bg-red-100 text-red-700"></p>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        Registrarse
+                    </button>
+                </form>
+                <p class="text-center text-sm text-gray-600 mt-6">
+                    ¿Ya tienes cuenta? 
+                    <span id="show-login-link" class="link">Inicia sesión</span>
+                </p>
+            </div>
+        </div>
+
+
+        <!-- 3. Vista de Aplicación (Usuario Normal) -->
+        <div id="app-container" class="max-w-4xl mx-auto p-6 md:p-12 hidden">
+            <h2 class="text-3xl font-bold text-gray-900 mb-2">Mi Reporte Diario</h2>
+            <p id="welcome-date" class="text-lg text-gray-600 mb-8"></p>
+            
+            <form id="daily-form" class="space-y-8">
+                <!-- Tarjeta 1: Ayer -->
+                <div class="floating-card p-6">
+                    <label for="q-ayer" class="block text-xl font-semibold text-blue-800 mb-4">¿Qué hice ayer?</label>
+                    <textarea id="q-ayer" rows="5" class="form-input !pl-4 !bg-slate-50" placeholder="Describe tus tareas y logros..."></textarea>
+                </div>
+                
+                <!-- Tarjeta 2: Hoy -->
+                <div class="floating-card p-6">
+                    <label for="q-hoy" class="block text-xl font-semibold text-blue-800 mb-4">¿Qué voy a hacer hoy?</label>
+                    <textarea id="q-hoy" rows="5" class="form-input !pl-4 !bg-slate-50" placeholder="Enumera tus planes y prioridades..."></textarea>
+                </div>
+                
+                <!-- Tarjeta 3: Impedimentos -->
+                <div class="floating-card p-6">
+                    <label for="q-impedimentos" class="block text-xl font-semibold text-blue-800 mb-4">¿Impedimentos?</label>
+                    <textarea id="q-impedimentos" rows="3" class="form-input !pl-4 !bg-slate-50" placeholder="¿Algo te bloquea? (Opcional)"></textarea>
+                </div>
+                
+                <!-- Contenedor de Éxito/Error -->
+                <div id="daily-success-container" class="hidden">
+                    <p id="daily-success" class="text-sm p-3 rounded-lg"></p>
+                </div>
+                
+                <!-- Botones de Acción -->
+                <div class="flex flex-col sm:flex-row gap-4 pt-4">
+                     <button type="button" id="clear-form-button" class="btn btn-secondary flex items-center justify-center space-x-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                        <span>Limpiar Formulario</span>
+                    </button>
+                    <button type="submit" class="btn btn-primary flex items-center justify-center space-x-2">
+                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                           <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                         </svg>
+                        <span>Guardar Reporte</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 4. Vista de Administrador -->
+        <div id="admin-container" class="max-w-5xl mx-auto p-6 md:p-12 hidden">
+            <div class="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
+                <h2 class="text-3xl font-bold text-gray-900">Panel de Administrador</h2>
+                <div class="flex items-center space-x-3">
+                    <!-- Botón de Actualizar -->
+                    <button id="admin-update-button" class="btn-primary w-auto text-sm py-2 px-5 flex items-center space-x-2 !shadow-md !transform-none hover:!translate-y-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m-15.357-2a8.001 8.001 0 0115.357-2m0 0H15" />
+                        </svg>
+                        <span>Actualizar</span>
+                    </button>
+                    <!-- Botón de Descargar Lista -->
+                    <button id="download-impediments-button" class="bg-green-600 hover:bg-green-500 focus:ring-green-600 btn w-auto text-sm py-2 px-5 flex items-center space-x-2 !shadow-md !transform-none hover:!translate-y-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        <span>Descargar Lista</span>
+                    </button>
+                </div>
+            </div>
+            <div id="admin-content" class="space-y-8">
+                <!-- Contenido del admin (se mantiene la estructura de tarjetas anidadas) -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Scripts de Firebase y Lógica de la App -->
+    <script type="module">
+        // Importaciones de Firebase
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+        import { 
+            getAuth, 
+            onAuthStateChanged, 
+            createUserWithEmailAndPassword, 
+            signInWithEmailAndPassword, 
+            signOut,
+            setPersistence,
+            browserLocalPersistence,
+            updateProfile
+        } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+        import { 
+            getFirestore, 
+            doc, 
+            setDoc, 
+            getDoc, 
+            collection, 
+            getDocs, 
+            serverTimestamp,
+            query
+        } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+        // Configuración de Firebase (proporcionada por el usuario)
+        const firebaseConfig = {
+            apiKey: "AIzaSyBdzHd1b3A21Dp8DuUjDpFpnH4JxDM8gPs",
+            authDomain: "over-d153b.firebaseapp.com",
+            projectId: "over-d153b",
+            storageBucket: "over-d153b.firebasestorage.app",
+            messagingSenderId: "561640350402",
+            appId: "1:561640350402:web:9878eb8c6dfd2de69e115b",
+            measurementId: "G-36NVTYB3X8"
+        };
+
+        // Inicializar Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // --- CONSTANTES Y ESTADO ---
+        const adminEmail = "pbarrenechea18@gmail.com";
+        let currentUser = null;
+        let isRegistering = false; 
+
+        // --- REFERENCIAS AL DOM ---
+        const appBody = document.body;
+        const mainContent = document.getElementById('main-content');
+        const loadingContainer = document.getElementById('loading-container');
+        const authContainer = document.getElementById('auth-container');
+        const appContainer = document.getElementById('app-container');
+        const adminContainer = document.getElementById('admin-container');
+        
+        const appSidebar = document.getElementById('app-sidebar');
+        const sidebarUserName = document.getElementById('sidebar-user-name');
+        const sidebarUserEmail = document.getElementById('sidebar-user-email');
+
+        const loginView = document.getElementById('login-view');
+        const registerView = document.getElementById('register-view');
+
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const dailyForm = document.getElementById('daily-form');
+        
+        const loginError = document.getElementById('login-error');
+        const loginErrorContainer = document.getElementById('login-error-container');
+        const registerError = document.getElementById('register-error');
+        const registerErrorContainer = document.getElementById('register-error-container');
+        const dailySuccess = document.getElementById('daily-success');
+        const dailySuccessContainer = document.getElementById('daily-success-container');
+        
+        const logoutButton = document.getElementById('logout-button');
+        const showRegisterLink = document.getElementById('show-register-link');
+        const showLoginLink = document.getElementById('show-login-link');
+        const clearFormButton = document.getElementById('clear-form-button');
+        const adminUpdateButton = document.getElementById('admin-update-button');
+        const downloadImpedimentsButton = document.getElementById('download-impediments-button');
+        
+        const welcomeDate = document.getElementById('welcome-date');
+        const adminContent = document.getElementById('admin-content');
+
+        // --- FUNCIONES UTILITARIAS ---
+
+        function showAuthMessage(container, element, message, type = 'error') {
+            element.textContent = message;
+            if (type === 'success') {
+                element.classList.remove('bg-red-100', 'text-red-700');
+                element.classList.add('bg-green-100', 'text-green-700');
+            } else {
+                element.classList.remove('bg-green-100', 'text-green-700');
+                element.classList.add('bg-red-100', 'text-red-700');
+            }
+            container.classList.remove('hidden');
+        }
+
+        function showDailyMessage(message, type = 'success') {
+            dailySuccess.textContent = message;
+            if (type === 'success') {
+                dailySuccess.classList.remove('bg-red-100', 'text-red-700');
+                dailySuccess.classList.add('bg-green-100', 'text-green-700');
+            } else {
+                dailySuccess.classList.remove('bg-green-100', 'text-green-700');
+                dailySuccess.classList.add('bg-red-100', 'text-red-700');
+            }
+            dailySuccessContainer.classList.remove('hidden');
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return str.replace(/"/g, '&quot;')
+                      .replace(/'/g, '&#39;')
+                      .replace(/</g, '&lt;')
+                      .replace(/>/g, '&gt;');
+        }
+
+        /**
+         * Oculta todas las vistas de contenido principal.
+         */
+        function hideAllViews() {
+            loadingContainer.classList.add('hidden');
+            authContainer.classList.add('hidden');
+            appContainer.classList.add('hidden');
+            adminContainer.classList.add('hidden');
+        }
+
+        // --- LÓGICA DE AUTENTICACIÓN ---
+
+        // 1. Observador del estado de autenticación (Actualizado para layout v6)
+        onAuthStateChanged(auth, (user) => {
+            if (isRegistering) return; 
+
+            hideAllViews();
+
+            if (user) {
+                // --- Usuario ha iniciado sesión (LAYOUT APP) ---
+                currentUser = user;
+                
+                // Configura el layout de la App (Sidebar + Contenido)
+                appBody.className = 'flex h-screen bg-slate-100 overflow-hidden';
+                mainContent.className = 'flex-1 overflow-y-auto';
+                appSidebar.classList.remove('hidden');
+                
+                // Poner info del usuario en la sidebar
+                sidebarUserName.textContent = user.displayName || user.email;
+                sidebarUserEmail.textContent = user.email;
+
+                // Mostrar el contenido correcto (Admin o App)
+                if (user.email === adminEmail) {
+                    adminContainer.classList.remove('hidden');
+                    loadAdminData();
+                } else {
+                    appContainer.classList.remove('hidden');
+                    loadUserData(user.uid);
+                }
+            } else {
+                // --- No hay usuario (LAYOUT AUTH) ---
+                currentUser = null;
+                
+                // Configura el layout de Auth (Centrado + Patrón de Puntos)
+                appBody.className = 'bg-slate-50 dot-pattern';
+                mainContent.className = 'w-full min-h-screen flex items-center justify-center';
+                appSidebar.classList.add('hidden');
+                
+                // Limpiar formularios y mensajes
+                loginForm.reset();
+                registerForm.reset();
+                loginErrorContainer.classList.add('hidden');
+                registerErrorContainer.classList.add('hidden');
+
+                // Mostrar el formulario de Login
+                authContainer.classList.remove('hidden');
+                loginView.classList.remove('hidden');
+                registerView.classList.add('hidden');
+            }
+        });
+
+        // 2. Iniciar Sesión
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = loginForm['login-email'].value;
+            const password = loginForm['login-password'].value;
+            
+            loginErrorContainer.classList.add('hidden');
+
+            try {
+                await setPersistence(auth, browserLocalPersistence);
+                await signInWithEmailAndPassword(auth, email, password);
+                // onAuthStateChanged se encargará de redirigir
+            } catch (error) {
+                console.error("Error de login:", error.message);
+                showAuthMessage(loginErrorContainer, loginError, "Correo o contraseña incorrectos.", 'error');
+            }
+        });
+
+        // 3. Registrarse (Actualizado para guardar 'displayName')
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            isRegistering = true; 
+            
+            const nombre = registerForm['register-name'].value;
+            const email = registerForm['register-email'].value;
+            const password = registerForm['register-password'].value;
+            
+            registerErrorContainer.classList.add('hidden');
+
+            try {
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                const user = userCredential.user;
+                
+                await updateProfile(user, {
+                    displayName: nombre
+                });
+                
+                const userDocRef = doc(db, "users", user.uid);
+                await setDoc(userDocRef, {
+                    nombre: nombre,
+                    email: user.email,
+                    createdAt: serverTimestamp()
+                });
+                
+                await signOut(auth); 
+                registerForm.reset();
+                
+                showAuthMessage(loginErrorContainer, loginError, "¡Registro exitoso! Por favor, inicia sesión.", 'success');
+
+                registerView.classList.add('hidden');
+                loginView.classList.remove('hidden');
+                
+                isRegistering = false; 
+                
+            } catch (error) {
+                console.error("Error de registro:", error.message);
+                let errorMsg = "Error al crear la cuenta.";
+                if (error.code === 'auth/email-already-in-use') {
+                    errorMsg = "Este correo ya está en uso.";
+                } else if (error.code === 'auth/weak-password') {
+                    errorMsg = "La contraseña debe tener al menos 6 caracteres.";
+                }
+                
+                showAuthMessage(registerErrorContainer, registerError, errorMsg, 'error');
+                isRegistering = false;
+            }
+        });
+
+        // 4. Cerrar Sesión
+        logoutButton.addEventListener('click', async () => {
+            try {
+                await signOut(auth);
+                // onAuthStateChanged se encargará de redirigir
+            } catch (error) {
+                console.error("Error al cerrar sesión:", error);
+            }
+        });
+
+        // 5. Cambiar entre vistas de Login/Registro
+        showRegisterLink.addEventListener('click', () => {
+            loginView.classList.add('hidden');
+            registerView.classList.remove('hidden');
+            loginErrorContainer.classList.add('hidden'); 
+        });
+        showLoginLink.addEventListener('click', () => {
+            registerView.classList.add('hidden');
+            loginView.classList.remove('hidden');
+            registerErrorContainer.classList.add('hidden');
+        });
+
+        // --- LÓGICA DE APLICACIÓN (USUARIO NORMAL) ---
+
+        function getTodayString() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        async function loadUserData(uid) {
+            const todayDate = new Date();
+            const displayDate = todayDate.toLocaleDateString('es-ES', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+            welcomeDate.textContent = `Reporte para el ${displayDate}`;
+            
+            dailyForm.reset();
+            dailySuccessContainer.classList.add('hidden');
+
+            const todayString = getTodayString();
+            const entryRef = doc(db, "diarios", uid, "entries", todayString);
+            
+            try {
+                const docSnap = await getDoc(entryRef);
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    dailyForm['q-ayer'].value = data.ayer || '';
+                    dailyForm['q-hoy'].value = data.hoy || '';
+                    dailyForm['q-impedimentos'].value = data.impedimentos || '';
+                } 
+            } catch (error) {
+                console.error("Error al cargar datos del usuario:", error);
+            }
+        }
+
+        dailyForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser) return;
+
+            dailySuccessContainer.classList.add('hidden');
+
+            const today = getTodayString();
+            const data = {
+                ayer: dailyForm['q-ayer'].value,
+                hoy: dailyForm['q-hoy'].value,
+                impedimentos: dailyForm['q-impedimentos'].value,
+                updatedAt: serverTimestamp()
+            };
+
+            const entryRef = doc(db, "diarios", currentUser.uid, "entries", today);
+
+            try {
+                await setDoc(entryRef, data, { merge: true });
+                showDailyMessage("¡Reporte guardado con éxito!", 'success');
+                setTimeout(() => dailySuccessContainer.classList.add('hidden'), 3000); 
+            } catch (error) {
+                console.error("Error al guardar el reporte:", error);
+                showDailyMessage("Error al guardar. Intenta de nuevo.", 'error');
+            }
+        });
+
+        clearFormButton.addEventListener('click', () => {
+            dailyForm.reset();
+            dailySuccessContainer.classList.add('hidden');
+        });
+
+
+        // --- LÓGICA DE ADMINISTRADOR ---
+
+        adminUpdateButton.addEventListener('click', () => {
+            loadAdminData();
+        });
+        
+        downloadImpedimentsButton.addEventListener('click', () => {
+            const checkedBoxes = document.querySelectorAll('.impediment-checkbox:checked');
+            
+            if (checkedBoxes.length === 0) {
+                console.log("No hay impedimentos seleccionados.");
+                // Opcional: Añadir un
+                return;
+            }
+
+            const lines = [];
+            lines.push("LISTA DE IMPEDIMENTOS SELECCIONADOS:");
+            lines.push("===================================");
+            
+            let count = 0;
+            checkedBoxes.forEach(box => {
+                const impediment = box.dataset.impediment;
+                const user = box.dataset.user;
+                
+                if (impediment && impediment.trim() !== '' && impediment.toLowerCase() !== 'n/a') {
+                    lines.push(`- ${impediment} (Reportado por: ${user})`);
+                    count++;
+                }
+            });
+
+            if (count === 0) {
+                 lines.push("\nNo se encontraron impedimentos válidos en la selección.");
+            }
+
+            const textContent = lines.join('\n');
+            const blob = new Blob([textContent], { type: 'text/plain' });
+            const link = document.createElement('a');
+            
+            link.href = URL.createObjectURL(blob);
+            link.download = 'lista_de_impedimentos.txt';
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(link.href);
+        });
+
+        async function loadAdminData() {
+            adminContent.innerHTML = `<div class="flex flex-col items-center justify-center p-10">
+                                        <div class="loader"></div>
+                                        <p class="text-gray-600 mt-4">Cargando reportes de equipo...</p>
+                                      </div>`;
+            
+            try {
+                // 1. Mapa de usuarios
+                const usersMap = new Map();
+                const usersCollectionRef = collection(db, "users");
+                const usersSnapshot = await getDocs(usersCollectionRef);
+
+                if (usersSnapshot.empty) {
+                    adminContent.innerHTML = '<p>No se han registrado usuarios.</p>';
+                    return;
+                }
+                
+                usersSnapshot.forEach(doc => {
+                    usersMap.set(doc.id, doc.data()); 
+                });
+
+                // 2. Objeto para clasificar
+                const entriesByDate = {}; 
+
+                // 3. Iterar por usuarios
+                for (const [uid, user] of usersMap.entries()) {
+                    const entriesCollectionRef = collection(db, "diarios", uid, "entries");
+                    const entriesSnapshot = await getDocs(entriesCollectionRef);
+
+                    // 5. Clasificar por fecha
+                    entriesSnapshot.forEach(entryDoc => {
+                        const entryDate = entryDoc.id; // "YYYY-MM-DD"
+                        const entryData = entryDoc.data();
+                        
+                        if (!entriesByDate[entryDate]) {
+                            entriesByDate[entryDate] = [];
+                        }
+
+                        entriesByDate[entryDate].push({
+                            user: user, 
+                            entry: entryData 
+                        });
+                    });
+                }
+
+                // 6. Ordenar fechas
+                const sortedDates = Object.keys(entriesByDate).sort((a, b) => b.localeCompare(a));
+
+                if (sortedDates.length === 0) {
+                    adminContent.innerHTML = '<p class="text-center text-gray-600">Aún no hay reportes de ningún usuario.</p>';
+                    return;
+                }
+
+                // 7. Construir HTML
+                let allEntriesHtml = '';
+                
+                for (const date of sortedDates) {
+                    const [y, m, d] = date.split('-');
+                    const displayDate = new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('es-ES', { 
+                        weekday: 'long', 
+                        year: 'numeric', 
+                        month: 'long', 
+                        day: 'numeric',
+                        timeZone: 'UTC'
+                    });
+
+                    // Tarjeta de Día (floating-card)
+                    allEntriesHtml += `
+                        <div class="floating-card p-6">
+                            <h3 class="text-2xl font-bold text-slate-800 border-b border-gray-300 pb-3 mb-6">
+                                Reportes del ${displayDate}
+                            </h3>
+                            <div class="space-y-5">
+                    `;
+                    
+                    const entries = entriesByDate[date];
+                    for (const item of entries) {
+                        
+                        const escapedImpediment = escapeHTML(item.entry.impedimentos);
+                        const escapedUser = escapeHTML(item.user.nombre);
+                        const reportId = `report-${date}-${item.user.email.replace(/[^a-zA-Z0-9]/g, '')}`;
+
+                        // Tarjeta de Reporte Individual
+                        allEntriesHtml += `
+                            <div class="relative bg-gray-50 border-l-4 border-blue-600 p-5 rounded-r-lg shadow-md">
+                                
+                                <div class="absolute top-4 right-4 flex items-center">
+                                    <input type="checkbox" 
+                                           id="${reportId}"
+                                           class="impediment-checkbox h-5 w-5 rounded text-blue-600 focus:ring-blue-500 border-gray-300"
+                                           data-user="${escapedUser}"
+                                           data-impediment="${escapedImpediment}">
+                                    <label for="${reportId}" class="text-sm text-gray-600 ml-2 cursor-pointer">Seleccionar</label>
+                                </div>
+                                
+                                <p class="font-semibold text-lg text-blue-900 pr-24">${item.user.nombre}</p>
+                                <p class="text-sm text-gray-500 mb-3">${item.user.email}</p>
+                                
+                                <ul class="list-disc list-inside mt-2 space-y-2 text-gray-700 text-sm">
+                                    <li><strong>Ayer:</strong> ${item.entry.ayer || '<i class="text-gray-400">N/A</i>'}</li>
+                                    <li><strong>Hoy:</strong> ${item.entry.hoy || '<i class="text-gray-400">N/A</i>'}</li>
+                                    <li><strong>Impedimentos:</strong> ${item.entry.impedimentos || '<i class="text-gray-400">N/A</i>'}</li>
+                                </ul>
+                            </div>
+                        `;
+                    }
+                    
+                    allEntriesHtml += `
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                // 8. Mostrar HTML
+                adminContent.innerHTML = allEntriesHtml;
+
+            } catch (error) {
+                console.error("Error al cargar datos de admin:", error);
+                adminContent.innerHTML = '<p class="text-red-500 text-center">Error al cargar los reportes de usuarios.</p>';
+            }
+        }
+
+    </script>
+</body>
+</html>
